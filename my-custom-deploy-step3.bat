@@ -21,66 +21,34 @@ set "DOMAIN_NAME=domain1"
 set "DOMAIN_CONFIG=%PAYARA_HOME%\glassfish\domains\%DOMAIN_NAME%\config"
 set "SORMAS_PROPS_FILE=%DOMAIN_CONFIG%\sormas.properties"
 
-REM --- Ensure sormas.properties exists ---------------------------------
-if not exist "%SORMAS_PROPS_FILE%" (
-    echo [INFO] Creating default sormas.properties file at "%SORMAS_PROPS_FILE%"
-    (
-        echo # ============================================================
-        echo # SORMAS default configuration (auto-generated)
-        echo # Modify these values as needed for your setup
-        echo # ============================================================
-        echo country.name=DE
-        echo country.locale=de-DE
-        echo authentication.provider=NONE
-        echo smtp.host=localhost
-        echo smtp.port=25
-        echo system.instance.name=SORMAS-LOCAL
-        echo system.base.url=http://localhost:8080/sormas-ui
-    ) > "%SORMAS_PROPS_FILE%"
-) else (
-    echo [INFO] sormas.properties already exists at "%SORMAS_PROPS_FILE%"
-)
+REM --- FULL SORMAS.PROPERTIES (WITH DB + devMode) ----------------------
+echo [INFO] Ensuring full sormas.properties with Aiven DB...
+(
+    echo # ============================================================
+    echo # SORMAS Configuration (Auto-Generated with Aiven DB)
+    echo # ============================================================
+    echo country.name=NG
+    echo country.locale=en-NG
+    echo authentication.provider=CUSTOM
+    echo smtp.host=localhost
+    echo smtp.port=25
+    echo smtp.from=no-reply@sormas.local
+    echo system.instance.name=SORMAS-NG
+    echo system.base.url=http://localhost:8080/sormas-ui
+    echo devMode=true
+    echo db.url=jdbc:postgresql://pg-31a051fa-sormos.f.aivencloud.com:28909/defaultdb?sslmode=require
+    echo db.user=avnadmin
+    echo db.password=AVNS_UvXQY5MlmF1cxyGS9Yw
+) > "%SORMAS_PROPS_FILE%"
 
 REM --- Start domain if needed -------------------------------------------
 echo [INFO] Checking Payara domain status...
 call "%PAYARA_HOME%\bin\asadmin.bat" list-domains | findstr /i "%DOMAIN_NAME% running" >nul
 if errorlevel 1 (
-    echo [INFO] Domain not running; starting it now...
+    echo [INFO] Starting domain...
     call "%PAYARA_HOME%\bin\asadmin.bat" start-domain %DOMAIN_NAME%
 ) else (
     echo [INFO] Domain already running.
-)
-
-REM --- Convert Windows path → forward-slashes (Payara needs it) ----------
-set "SORMAS_PROPS_FILE_UNIX=%SORMAS_PROPS_FILE%"
-set "SORMAS_PROPS_FILE_UNIX=!SORMAS_PROPS_FILE_UNIX:\=/!"
-
-REM --- Create / replace JNDI custom resource ----------------------------
-echo [INFO] Creating/updating JNDI resource sormas/Properties ...
-call "%PAYARA_HOME%\bin\asadmin.bat" list-custom-resources | findstr /i "sormas/Properties" >nul
-if errorlevel 1 (
-    echo [INFO] Resource does not exist – creating...
-    call "%PAYARA_HOME%\bin\asadmin.bat" create-custom-resource ^
-        --restype java.util.Properties ^
-        --factoryclass org.glassfish.resources.custom.factory.FilePropertiesFactory ^
-        --enabled=true ^
-        --property "path=\"%SORMAS_PROPS_FILE_UNIX%\"" ^
-        sormas/Properties
-) else (
-    echo [INFO] Resource exists – deleting and recreating...
-    call "%PAYARA_HOME%\bin\asadmin.bat" delete-custom-resource sormas/Properties >nul 2>&1
-    call "%PAYARA_HOME%\bin\asadmin.bat" create-custom-resource ^
-        --restype java.util.Properties ^
-        --factoryclass org.glassfish.resources.custom.factory.FilePropertiesFactory ^
-        --enabled=true ^
-        --property "path=\"%SORMAS_PROPS_FILE_UNIX%\"" ^
-        sormas/Properties
-)
-
-if errorlevel 1 (
-    echo [ERROR] Failed to create JNDI resource.
-    pause
-    exit /b 1
 )
 
 REM --- Detect deployable artifact ----------------------------------------
