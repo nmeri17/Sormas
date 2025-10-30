@@ -46,3 +46,6 @@ bin
 /sormas-e2e-tests/logs
 
 .DS_Store
+
+my-custom-deploy-step2-local.bat
+my-custom-deploy-step3-local.bat

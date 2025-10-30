@@ -27,9 +27,9 @@ if errorlevel 1 (
         --datasourceclassname org.postgresql.Driver ^
         --restype javax.sql.XADataSource ^
         --property ^
-        URL="jdbc:postgresql://pg-31a051fa-sormos.f.aivencloud.com:28909/defaultdb?sslmode=require"^
-        :user=avnadmin^
-        :password=AVNS_UvXQY5MlmF1cxyGS9Yw SormasPool
+        URL="jdbc:postgresql://aiven-url"^
+        :user=user^
+        :password=pass SormasPool
 ) else (
     echo [INFO] JDBC pool SormasPool already exists.
 )

@@ -36,9 +36,9 @@ echo [INFO] Ensuring full sormas.properties with Aiven DB...
     echo system.instance.name=SORMAS-NG
     echo system.base.url=http://localhost:8080/sormas-ui
     echo devMode=true
-    echo db.url=jdbc:postgresql://pg-31a051fa-sormos.f.aivencloud.com:28909/defaultdb?sslmode=require
-    echo db.user=avnadmin
-    echo db.password=AVNS_UvXQY5MlmF1cxyGS9Yw
+    echo db.url=jdbc:postgresql://aiven-url
+    echo db.user=user
+    echo db.password=pass
 ) > "%SORMAS_PROPS_FILE%"
 
 REM --- Start domain if needed -------------------------------------------
