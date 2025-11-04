@@ -49,3 +49,4 @@ bin
 
 my-custom-deploy-step2-local.bat
 my-custom-deploy-step3-local.bat
+setup-db.log

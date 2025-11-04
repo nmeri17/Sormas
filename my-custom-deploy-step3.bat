@@ -1,57 +1,55 @@
 @echo off
 REM ============================================================
-REM My Custom Deploy Step 3: Deployment continuation (with SORMAS fix)
+REM DEBUG: SORMAS DEPLOY STEP 3 (FIND THE KILLER)
 REM ============================================================
 
 setlocal EnableDelayedExpansion
 
 if "%~1"=="" (
-    echo [ERROR] No module name provided.
-    echo Usage: %~nx0 ^<module-name^>
+    echo [ERROR] No module name provided!
+    echo [USAGE] %~nx0 ^<module-name^>
     pause
     exit /b 1
 )
 set "MODULE_NAME=%~1"
+echo [DEBUG] Module: %MODULE_NAME%
 
-REM --- Payara location -------------------------------------------------
 set "PAYARA_HOME=%USERPROFILE%\Downloads\payara-5.2022.5\payara5"
-
-REM --- Domain and resource setup ---------------------------------------
-set "DOMAIN_NAME=domain1"
-set "DOMAIN_CONFIG=%PAYARA_HOME%\glassfish\domains\%DOMAIN_NAME%\config"
-set "SORMAS_PROPS_FILE=%DOMAIN_CONFIG%\sormas.properties"
-
-REM --- FULL SORMAS.PROPERTIES (WITH DB + devMode) ----------------------
-echo [INFO] Ensuring full sormas.properties with Aiven DB...
-(
-    echo # ============================================================
-    echo # SORMAS Configuration (Auto-Generated with Aiven DB)
-    echo # ============================================================
-    echo country.name=NG
-    echo country.locale=en-NG
-    echo authentication.provider=CUSTOM
-    echo smtp.host=localhost
-    echo smtp.port=25
-    echo smtp.from=no-reply@sormas.local
-    echo system.instance.name=SORMAS-NG
-    echo system.base.url=http://localhost:8080/sormas-ui
-    echo devMode=true
-    echo db.url=jdbc:postgresql://aiven-url
-    echo db.user=user
-    echo db.password=pass
-) > "%SORMAS_PROPS_FILE%"
-
-REM --- Start domain if needed -------------------------------------------
-echo [INFO] Checking Payara domain status...
-call "%PAYARA_HOME%\bin\asadmin.bat" list-domains | findstr /i "%DOMAIN_NAME% running" >nul
-if errorlevel 1 (
-    echo [INFO] Starting domain...
-    call "%PAYARA_HOME%\bin\asadmin.bat" start-domain %DOMAIN_NAME%
-) else (
-    echo [INFO] Domain already running.
+echo [DEBUG] PAYARA_HOME = %PAYARA_HOME%
+if not exist "%PAYARA_HOME%" (
+    echo [ERROR] Payara not found at %PAYARA_HOME%
+    pause
+    exit /b 1
 )
+echo [DEBUG] Payara folder exists.
 
-REM --- Detect deployable artifact ----------------------------------------
+REM --- 3. Check asadmin.bat ---
+set "ASADMIN=%PAYARA_HOME%\bin\asadmin.bat"
+echo [DEBUG] asadmin.bat = %ASADMIN%
+if not exist "%ASADMIN%" (
+    echo [ERROR] asadmin.bat NOT FOUND!
+    pause
+    exit /b 1
+)
+echo [DEBUG] asadmin.bat found.
+
+REM --- relative path needed here ---
+set "SORMAS_PROPS_FILE_UNIX=/Downloads/payara-5.2022.5/payara5/glassfish/domains/domain1/config/sormas.properties"
+echo [DEBUG] Creating JNDI...
+call "%ASADMIN%" delete-custom-resource sormas/Properties >nul 2>&1
+call "%ASADMIN%" create-custom-resource ^
+    --restype java.util.Properties ^
+    --factoryclass org.glassfish.resources.custom.factory.PropertiesFactory ^
+    --property file^="%SORMAS_PROPS_FILE_UNIX%" ^
+    sormas/Properties
+if errorlevel 1 (
+    echo [ERROR] JNDI creation failed!
+    pause
+    exit /b 1
+)
+echo [DEBUG] JNDI created.
+
+echo [DEBUG] Looking for artifact...
 set "WAR_PATH=%cd%\%MODULE_NAME%\target\%MODULE_NAME%.war"
 set "JAR_PATH=%cd%\%MODULE_NAME%\target\%MODULE_NAME%.jar"
 set "EAR_PATH=%cd%\%MODULE_NAME%\target\%MODULE_NAME%.ear"
@@ -74,23 +72,17 @@ if not defined DEPLOY_PATH (
     exit /b 1
 )
 
-echo ============================================================
-echo [INFO] Deploying %MODULE_NAME% from:
-echo   !DEPLOY_PATH!
-echo ============================================================
-
-REM --- Deploy (force overwrite) -----------------------------------------
-call "%PAYARA_HOME%\bin\asadmin.bat" deploy --force "!DEPLOY_PATH!"
+echo [DEBUG] Deploying: !DEPLOY_PATH!
+call "%ASADMIN%" deploy --force "!DEPLOY_PATH!"
 if errorlevel 1 (
-    echo [ERROR] Deployment failed!
+    echo [ERROR] DEPLOY FAILED!
     pause
     exit /b 1
 )
 
 echo.
-echo =====================================================
-echo [SUCCESS] %MODULE_NAME% deployed successfully!
-echo Access it at: http://localhost:8080/%MODULE_NAME%
-echo =====================================================
+echo [SUCCESS] %MODULE_NAME% DEPLOYED!
+echo Open: http://localhost:8080/sormas-ui
+echo Login: admin / sormas
+echo.
 pause
-endlocal

@@ -25,8 +25,6 @@ import javax.annotation.security.PermitAll;
 import javax.ejb.DependsOn;
 import javax.ejb.EJB;
 import javax.ejb.LocalBean;
-import javax.ejb.Lock;
-import javax.ejb.LockType;
 import javax.ejb.Singleton;
 import javax.ejb.Startup;
 import javax.ejb.TransactionManagement;
@@ -144,7 +142,6 @@ public class SystemConfigurationValueEjb
      *            The {@link SystemConfigurationValueDto} to save.
      * @return The saved {@link SystemConfigurationValueDto}.
      */
-    @Lock(LockType.READ)
     @RightsAllowed(UserRight._SYSTEM_CONFIGURATION)
     @Override
     public SystemConfigurationValueDto save(final SystemConfigurationValueDto dto) {
@@ -173,7 +170,6 @@ public class SystemConfigurationValueEjb
      *            The {@link SystemConfigurationValueCriteria} to match.
      * @return The count of matching system configuration values.
      */
-    @Lock(LockType.READ)
     @RightsAllowed(UserRight._SYSTEM_CONFIGURATION)
     @Override
     public long count(final SystemConfigurationValueCriteria criteria) {
@@ -199,7 +195,6 @@ public class SystemConfigurationValueEjb
      *            The list of UUIDs to retrieve.
      * @return A list of {@link SystemConfigurationValueDto} objects.
      */
-    @Lock(LockType.READ)
     @RightsAllowed(UserRight._SYSTEM_CONFIGURATION)
     @Override
     public List<SystemConfigurationValueDto> getByUuids(final List<String> uuids) {
@@ -211,7 +206,6 @@ public class SystemConfigurationValueEjb
      *
      * @return A list of UUIDs.
      */
-    @Lock(LockType.READ)
     @RightsAllowed(UserRight._SYSTEM_CONFIGURATION)
     @Override
     public List<String> getAllUuids() {
@@ -232,7 +226,6 @@ public class SystemConfigurationValueEjb
      *            The list of sort properties to apply to the results.
      * @return A list of {@link SystemConfigurationValueIndexDto} objects matching the criteria.
      */
-    @Lock(LockType.READ)
     @RightsAllowed(UserRight._SYSTEM_CONFIGURATION)
     @Override
     public List<SystemConfigurationValueIndexDto> getIndexList(

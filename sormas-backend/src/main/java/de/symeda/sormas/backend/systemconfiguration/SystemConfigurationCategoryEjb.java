@@ -20,8 +20,6 @@ import java.util.stream.Collectors;
 
 import javax.annotation.security.PermitAll;
 import javax.ejb.LocalBean;
-import javax.ejb.Lock;
-import javax.ejb.LockType;
 import javax.ejb.Stateless;
 import javax.inject.Inject;
 import javax.persistence.criteria.CriteriaBuilder;
@@ -91,7 +89,6 @@ public class SystemConfigurationCategoryEjb
      *            the system configuration category DTO
      * @return the saved system configuration category DTO
      */
-    @Lock(LockType.READ)
     @RightsAllowed(UserRight._SYSTEM_CONFIGURATION)
     @Override
     public SystemConfigurationCategoryDto save(final SystemConfigurationCategoryDto dto) {
@@ -120,7 +117,6 @@ public class SystemConfigurationCategoryEjb
      *            the criteria to match; must not be null
      * @return the count of matching system configuration categories
      */
-    @Lock(LockType.READ)
     @RightsAllowed(UserRight._SYSTEM_CONFIGURATION)
     @Override
     public long count(final SystemConfigurationCategoryCriteria criteria) {
@@ -145,7 +141,6 @@ public class SystemConfigurationCategoryEjb
      *            the list of UUIDs; must not be null or empty
      * @return the list of matching system configuration category DTOs; never null
      */
-    @Lock(LockType.READ)
     @RightsAllowed(UserRight._SYSTEM_CONFIGURATION)
     @Override
     public List<SystemConfigurationCategoryDto> getByUuids(final List<String> uuids) {
@@ -157,7 +152,6 @@ public class SystemConfigurationCategoryEjb
      *
      * @return the list of all UUIDs; never null
      */
-    @Lock(LockType.READ)
     @RightsAllowed(UserRight._SYSTEM_CONFIGURATION)
     @Override
     public List<String> getAllUuids() {
@@ -177,7 +171,6 @@ public class SystemConfigurationCategoryEjb
      *            the properties to sort by; must not be null
      * @return the list of matching system configuration category index DTOs; never null
      */
-    @Lock(LockType.READ)
     @RightsAllowed(UserRight._SYSTEM_CONFIGURATION)
     @Override
     public List<SystemConfigurationCategoryIndexDto> getIndexList(
@@ -237,7 +230,6 @@ public class SystemConfigurationCategoryEjb
      * @throws ValidationRuntimeException
      *             if validation fails
      */
-    @Lock(LockType.READ)
     @RightsAllowed(UserRight._SYSTEM_CONFIGURATION)
     @Override
     public void validate(@Valid final SystemConfigurationCategoryDto dto) throws ValidationRuntimeException {
@@ -250,7 +242,6 @@ public class SystemConfigurationCategoryEjb
      *
      * @return the default system configuration category DTO; never null
      */
-    @Lock(LockType.READ)
     @PermitAll
     @Override
     public SystemConfigurationCategoryDto getDefaultCategoryDto() {
@@ -262,7 +253,6 @@ public class SystemConfigurationCategoryEjb
      *
      * @return the default system configuration category reference DTO; never null
      */
-    @Lock(LockType.READ)
     @PermitAll
     @Override
     public SystemConfigurationCategoryReferenceDto getDefaultCategoryReferenceDto() {
@@ -276,7 +266,6 @@ public class SystemConfigurationCategoryEjb
      *            the name of the category; must not be null
      * @return the system configuration category DTO; can be null if not found
      */
-    @Lock(LockType.READ)
     @PermitAll
     @Override
     public SystemConfigurationCategoryDto getCategoryDtoByName(String name) {
@@ -290,7 +279,6 @@ public class SystemConfigurationCategoryEjb
      *            the name of the category; must not be null
      * @return the system configuration category reference DTO; can be null if not found
      */
-    @Lock(LockType.READ)
     @PermitAll
     @Override
     public SystemConfigurationCategoryReferenceDto getCategoryReferenceDtoByName(String name) {

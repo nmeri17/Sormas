@@ -32,8 +32,6 @@ import javax.annotation.PostConstruct;
 import javax.annotation.security.PermitAll;
 import javax.ejb.EJB;
 import javax.ejb.LocalBean;
-import javax.ejb.Lock;
-import javax.ejb.LockType;
 import javax.ejb.Stateless;
 import javax.persistence.criteria.CriteriaBuilder;
 import javax.persistence.criteria.CriteriaQuery;
@@ -108,13 +106,11 @@ public class DiseaseConfigurationFacadeEjb implements DiseaseConfigurationFacade
 		return service.getAllUuids();
 	}
 
-	@Lock(LockType.READ)
 	@Override
 	public long count(DiseaseConfigurationCriteria criteria) {
 		return service.count((cb, root) -> service.buildCriteriaFilter(criteria, cb, root));
 	}
 
-	@Lock(LockType.READ)
 	@RightsAllowed(UserRight._DISEASE_MANAGEMENT)
 	@Override
 	public List<DiseaseConfigurationIndexDto> getIndexList(

@@ -35,8 +35,6 @@ import java.util.stream.Stream;
 import javax.annotation.PostConstruct;
 import javax.ejb.EJB;
 import javax.ejb.LocalBean;
-import javax.ejb.Lock;
-import javax.ejb.LockType;
 import javax.ejb.Singleton;
 import javax.ejb.Stateless;
 import javax.inject.Inject;
@@ -119,7 +117,6 @@ public class CustomizableEnumFacadeEjb
 		super(CustomizableEnumValue.class, CustomizableEnumValueDto.class, service);
 	}
 
-	@Lock(LockType.READ)
 	@Override
 	public List<CustomizableEnumValueDto> getAllAfter(Date date) {
 		return service.getAllAfter(date).stream().map(this::toDto).collect(Collectors.toList());
@@ -156,7 +153,6 @@ public class CustomizableEnumFacadeEjb
 		}
 	}
 
-	@Lock(LockType.READ)
 	@RightsAllowed(UserRight._CUSTOMIZABLE_ENUM_MANAGEMENT)
 	@Override
 	public CustomizableEnumValueDto save(CustomizableEnumValueDto dto) {
@@ -186,25 +182,21 @@ public class CustomizableEnumFacadeEjb
 		return toDto(enumValue);
 	}
 
-	@Lock(LockType.READ)
 	@Override
 	public long count(CustomizableEnumCriteria criteria) {
 		return service.count((cb, root) -> service.buildCriteriaFilter(criteria, cb, root));
 	}
 
-	@Lock(LockType.READ)
 	@Override
 	public List<CustomizableEnumValueDto> getByUuids(List<String> uuids) {
 		return service.getByUuids(uuids).stream().map(this::toDto).collect(Collectors.toList());
 	}
 
-	@Lock(LockType.READ)
 	@Override
 	public List<String> getAllUuids() {
 		return service.getAllUuids();
 	}
 
-	@Lock(LockType.READ)
 	@RightsAllowed(UserRight._CUSTOMIZABLE_ENUM_MANAGEMENT)
 	@Override
 	public List<CustomizableEnumValueIndexDto> getIndexList(
@@ -273,7 +265,6 @@ public class CustomizableEnumFacadeEjb
 	/**
 	 * Using LockType.READ to provide concurrent locks to multiple clients.
 	 */
-	@Lock(LockType.READ)
 	@Override
 	@SuppressWarnings("unchecked")
 	public <T extends CustomizableEnum> T getEnumValue(CustomizableEnumType type, Disease disease, String value) {
@@ -292,7 +283,6 @@ public class CustomizableEnumFacadeEjb
 		return buildCustomizableEnum(type, disease, value, language, enumClass);
 	}
 
-	@Lock(LockType.READ)
 	@Override
 	@SuppressWarnings("unchecked")
 	public <T extends CustomizableEnum> T getEnumValue(CustomizableEnumType type, String value, Disease disease) throws CustomEnumNotFoundException {
@@ -304,7 +294,6 @@ public class CustomizableEnumFacadeEjb
 					"Invalid enum value " + value + " for customizable enum type " + type + " and disease " + disease));
 	}
 
-	@Lock(LockType.READ)
 	@Override
 	public boolean existsEnumValue(CustomizableEnumType type, String value, Disease disease) {
 		return getEnumValues(type, disease).stream().anyMatch(e -> e.getValue().equals(value));
@@ -313,7 +302,6 @@ public class CustomizableEnumFacadeEjb
 	/**
 	 * @return Entries are currently not returned in any specific order
 	 */
-	@Lock(LockType.READ)
 	@Override
 	@SuppressWarnings("unchecked")
 	public <T extends CustomizableEnum> List<T> getEnumValues(CustomizableEnumType type, Disease disease) {
@@ -345,7 +333,6 @@ public class CustomizableEnumFacadeEjb
 			.collect(Collectors.toList());
 	}
 
-	@Lock(LockType.READ)
 	@Override
 	public boolean hasEnumValues(CustomizableEnumType type, Disease disease) {
 		return !getEnumValues(type, disease).isEmpty();
