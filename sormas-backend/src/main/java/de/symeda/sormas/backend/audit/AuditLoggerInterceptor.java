@@ -19,10 +19,12 @@ import java.util.stream.Collectors;
 
 import javax.ejb.EJB;
 import javax.ejb.LocalBean;
+import javax.inject.Inject;
 import javax.interceptor.AroundInvoke;
 import javax.interceptor.AroundTimeout;
 import javax.interceptor.InvocationContext;
 
+import de.symeda.sormas.api.audit.AuditLoggerFacade;
 import org.apache.commons.collections4.SetUtils;
 import org.hl7.fhir.r4.model.AuditEvent;
 import org.reflections.Reflections;
@@ -35,7 +37,7 @@ import de.symeda.sormas.backend.common.BaseAdoService;
 public class AuditLoggerInterceptor {
 
 	@EJB
-	AuditLoggerEjb.AuditLoggerEjbLocal auditLogger;
+	private AuditLoggerFacade auditLogger;
 
 	private static final Reflections reflections;
 

@@ -6,7 +6,7 @@ REM ============================================================
 REM --- Check argument ---
 if "%~1"=="" (
     echo [ERROR] No module name provided.
-    echo Usage: deploy.bat ^<module-name^>
+    echo Usage: my-custom-deploy.bat ^<module-name^>
     pause
     exit /b 1
 )
@@ -31,6 +31,9 @@ if not exist "%JAVA_HOME%\bin\javac.exe" (
 )
 set "PATH=%JAVA_HOME%\bin;%PATH%"
 echo [INFO] Using JAVA_HOME=%JAVA_HOME%
+
+call "java" -version
+call "javac" -version
 
 REM --- Payara configuration ---
 REM set "PAYARA_HOME=%USERPROFILE%\Downloads\payara-6.2025.10\payara6"
@@ -105,12 +108,12 @@ if not exist "%SORMAS_PROPS_FILE%" (
 )
 echo [DEBUG] Properties written.
 
-REM --- Start Payara in a separate window ---
+REM --- Start Payara in a separate window using the JAVA_HOME already set ---
 echo [INFO] Starting Payara domain in a separate window...
-start "" cmd /c "%ASADMIN% start-domain domain1"
+start "" cmd /k "set PATH=%JAVA_HOME%\bin;%PATH% && echo [INFO] Java version: && java -version && "%ASADMIN%" start-domain domain1"
 
 echo ============================================================
 echo [INFO] Payara started (fire-and-forget). 
-echo Now run my-custom-deploy-step3.bat %MODULE_NAME% to complete deployment.
+echo Now run my-custom-deploy-step2.bat %MODULE_NAME% to complete deployment.
 echo ============================================================
 pause

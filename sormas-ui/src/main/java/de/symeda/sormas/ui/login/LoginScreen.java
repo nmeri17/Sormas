@@ -334,8 +334,13 @@ public class LoginScreen extends CssLayout {
 	}
 
 	private void login(String username, String password) {
-		if (LoginHelper.login(username, password)) {
-			if (LoginHelper.hasApplicationRight()) {
+		System.out.println(">>> UI login attempt for username: " + username);
+		boolean success = LoginHelper.login(username, password);
+		System.out.println(">>> LoginHelper returned: " + success);
+		if (success) {
+			boolean hasRight = LoginHelper.hasApplicationRight();
+			System.out.println(">>> Has application right? " + hasRight);
+			if (hasRight) {
 				loginListener.loginSuccessful();
 			} else {
 				showNotification(

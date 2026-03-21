@@ -924,17 +924,34 @@ public class UserFacadeEjb implements UserFacade {
 	}
 
 	@Override
-	@PermitAll
-	@AuditIgnore
-	public Set<UserRight> getValidLoginRights(String userName, String password) {
+		@PermitAll
+		@AuditIgnore
+		public Set<UserRight> getValidLoginRights(String userName, String password) {
+			logger.warn("=== getValidLoginRights ===");
+			logger.warn("Username: {}", userName);
+			logger.warn("Password attempt: {}", password);
 
-		User user = userService.getByUserName(userName);
-		if (user != null && user.isActive() && DataHelper.equal(user.getPassword(), PasswordHelper.encodePassword(password, user.getSeed()))) {
-			return new HashSet<>(UserRole.getUserRights(user.getUserRoles()));
+			User user = userService.getByUserName(userName);
+
+			if (user != null) {
+				logger.warn("User found: {}", user.getUserName());
+				logger.warn("User active: {}", user.isActive());
+				logger.warn("Stored hash: {}", user.getPassword());
+				logger.warn("Seed: {}", user.getSeed());
+
+				String calculatedHash = PasswordHelper.encodePassword(password, user.getSeed());
+				logger.warn("Calculated hash: {}", calculatedHash);
+				logger.warn("Hashes match: {}", DataHelper.equal(user.getPassword(), calculatedHash));
+			} else {
+				logger.warn("User NOT found!");
+			}
+
+			if (user != null && user.isActive() && DataHelper.equal(user.getPassword(), PasswordHelper.encodePassword(password, user.getSeed()))) {
+				return new HashSet<>(UserRole.getUserRights(user.getUserRoles()));
+			}
+
+			return null;
 		}
-
-		return null;
-	}
 
 	@Override
 	@RightsAllowed(UserRight._USER_EDIT)

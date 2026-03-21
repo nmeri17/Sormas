@@ -1,5 +1,6 @@
 package de.symeda.sormas.api.audit;
 
+import java.lang.reflect.Method;
 import java.util.Date;
 import java.util.List;
 
@@ -25,5 +26,6 @@ public interface AuditLoggerFacade {
 	void logExternalMessagesHtmlError(String messageUuid, String outcome, String error, Date start, Date end, String authAlias);
 
 	void logExternalMessagesPdfError(String messageUuid, String outcome, String error, Date start, Date end, String authAlias);
+	public void logBackendCall(Method calledMethod, Object[] params, Object returnValue, Date start, Date end);
 
 }

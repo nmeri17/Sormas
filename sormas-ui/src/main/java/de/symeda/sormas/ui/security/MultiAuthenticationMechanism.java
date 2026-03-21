@@ -72,6 +72,11 @@ public class MultiAuthenticationMechanism implements HttpAuthenticationMechanism
 		OpenIdAuthenticationMechanism openIdAuthenticationMechanism,
 		CustomFormAuthenticationMechanism customFormAuthenticationMechanism) {
 
+		System.out.println("==================================================");
+		System.out.println(">>> MultiAuthenticationMechanism CONSTRUCTOR CALLED <<<");
+		System.out.println(">>> Provider from ConfigFacade: " + FacadeProvider.getConfigFacade().getAuthenticationProvider());
+		System.out.println("==================================================");
+
 		String authenticationProvider = FacadeProvider.getConfigFacade().getAuthenticationProvider();
 		if (authenticationProvider.equalsIgnoreCase(AuthProvider.KEYCLOAK)) {
 			try {

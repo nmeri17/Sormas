@@ -12,6 +12,47 @@
 		<param-value>true</param-value>
 	</context-param>
 
+	<!-- Declare a generic role for authenticated users -->
+	<security-role>
+	    <role-name>User</role-name>
+	</security-role>
+
+	<!-- Public access to OpenAPI docs (optional) -->
+	<security-constraint>
+	    <web-resource-collection>
+	        <web-resource-name>OpenAPI Docs</web-resource-name>
+	        <url-pattern>/openapi/*</url-pattern>
+	    </web-resource-collection>
+	    <!-- No auth-constraint = public -->
+	    <user-data-constraint>
+	        <transport-guarantee>NONE</transport-guarantee>
+	    </user-data-constraint>
+	</security-constraint>
+
+	<!-- Protect all REST endpoints -->
+	<security-constraint>
+	    <web-resource-collection>
+	        <web-resource-name>REST API</web-resource-name>
+	        <url-pattern>/*</url-pattern>
+	    </web-resource-collection>
+	    <auth-constraint>
+	        <role-name>User</role-name>
+	    </auth-constraint>
+	    <user-data-constraint>
+	        <transport-guarantee>NONE</transport-guarantee>
+	    </user-data-constraint>
+	</security-constraint>
+
+	<!-- Form-based authentication pointing to sormasRealm -->
+	<login-config>
+	    <auth-method>FORM</auth-method>
+	    <realm-name>sormasRealm</realm-name>
+	    <form-login-config>
+	        <form-login-page>/login</form-login-page>
+	        <form-error-page>/login-error</form-error-page>
+	    </form-login-config>
+	</login-config>
+
 	<security-role>
 		<role-name>CASE_CREATE</role-name>
 	</security-role>

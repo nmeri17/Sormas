@@ -17,10 +17,7 @@
  *******************************************************************************/
 package de.symeda.sormas.ui;
 
-import java.util.Arrays;
-import java.util.List;
-import java.util.Objects;
-import java.util.Set;
+import java.util.*;
 
 import com.vaadin.ui.UI;
 
@@ -53,12 +50,20 @@ public class UserProvider {
 	public UserDto getUser() {
 
 		if (user == null) {
-			user = FacadeProvider.getUserFacade().getCurrentUser();
+	        UserDto u = FacadeProvider.getUserFacade().getCurrentUser();
+	        System.out.println(">>> getCurrentUser returned: " + u);
+	        if (u != null) System.out.println(">>> username = " + u.getUserName());
+	        user = u;
 		}
 		return user;
 	}
 
 	public Set<UserRight> getUserRights() {
+		UserDto user = getUser();
+		if (user == null) {
+			// No authenticated user, probably Vaadin bootstrap call
+			return null;
+		}
 
 		if (userRights == null) {
 			userRights = UserRoleDto.getUserRights(getUserRoles());
@@ -67,8 +72,14 @@ public class UserProvider {
 	}
 
 	public Set<UserRoleDto> getUserRoles() {
+		UserDto user = getUser();
+		if (user == null) {
+			// No authenticated user, probably Vaadin bootstrap call
+			return null;
+		}
+
 		if (userRoles == null) {
-			userRoles = FacadeProvider.getUserFacade().getUserRoles(getUser());
+			userRoles = FacadeProvider.getUserFacade().getUserRoles(user);
 		}
 		return userRoles;
 	}
@@ -92,6 +103,11 @@ public class UserProvider {
 	}
 
 	public boolean hasUserRight(UserRight userRight) {
+		UserDto user = getUser();
+		if (user == null) {
+			// No authenticated user, probably Vaadin bootstrap call
+			return false;
+		}
 		return getUserRights().contains(userRight);
 	}
 
@@ -169,7 +185,12 @@ public class UserProvider {
 	}
 
 	public String getUserName() {
-		return getUser().getName();
+		UserDto user = getUser();
+		if (user == null) {
+			// No authenticated user, probably Vaadin bootstrap call
+			return null;
+		}
+		return user.getName();
 	}
 
 	public boolean isCurrentUser(UserDto user) {
